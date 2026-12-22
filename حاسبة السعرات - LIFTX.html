@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة السعرات التلقائية — LIFTX</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Changa:wght@700;800&display=swap');
+  :root {
+    --gold: #f6be06;
+    --gold-dark: #c99b05;
+    --bg: #0c0c0d;
+    --card: rgba(20, 20, 22, 0.94);
+    --border: rgba(246, 190, 6, 0.65);
+    --text: #ffffff;
+    --muted: #cfcfcf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Cairo', 'Tahoma', system-ui, sans-serif;
+    background: radial-gradient(circle at 15% 15%, rgba(246,190,6,0.12), transparent 35%),
+                radial-gradient(circle at 85% 85%, rgba(246,190,6,0.10), transparent 35%),
+                var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px 14px 48px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  .corners {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.72;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 22px;
+  }
+  .brand {
+    font-family: 'Changa', 'Cairo', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .brand span:first-child { color: #d8d8d8; }
+  .brand span:last-child { color: var(--gold); }
+  .pill-title {
+    display: inline-block;
+    background: var(--gold);
+    color: #0b0b0b;
+    font-family: 'Changa', 'Cairo', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    padding: 8px 28px;
+    border-radius: 999px;
+    margin: 6px 0 8px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .card-title {
+    font-family: 'Changa', 'Cairo', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .field { margin-bottom: 15px; }
+  .field-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .val-badge {
+    background: rgba(246,190,6,0.16);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 1px 10px;
+    border-radius: 999px;
+    font-family: 'Changa', sans-serif;
+    font-size: 15px;
+    direction: ltr;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--gold);
+    height: 7px;
+    cursor: pointer;
+  }
+  input[type="number"], select {
+    width: 100%;
+    background: #111113;
+    border: 1.6px solid rgba(255,255,255,0.28);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="number"]:focus, select:focus {
+    border-color: var(--gold);
+  }
+  .num-row {
+    display: grid;
+    grid-template-columns: 1fr 90px;
+    gap: 10px;
+    align-items: center;
+  }
+  .toggle-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .toggle-btn {
+    background: #111113;
+    border: 1.6px solid rgba(255,255,255,0.25);
+    color: #fff;
+    padding: 9px;
+    border-radius: 12px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .toggle-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #0b0b0b;
+  }
+  .hero-kcal {
+    background: linear-gradient(135deg, rgba(246,190,6,0.22), rgba(201,155,5,0.08));
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    text-align: center;
+    padding: 16px 12px;
+    margin-bottom: 14px;
+  }
+  .hero-kcal .lbl { font-size: 14px; font-weight: 700; color: var(--muted); }
+  .hero-kcal .big {
+    font-family: 'Changa', sans-serif;
+    font-size: 46px;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1.05;
+    margin: 4px 0;
+  }
+  .hero-kcal .sub { font-size: 13px; color: #f2f2f2; font-weight: 700; }
+  .mini-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .mini-stat {
+    background: #111113;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 12px;
+    padding: 9px 10px;
+    text-align: center;
+  }
+  .mini-stat .n {
+    font-family: 'Changa', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .mini-stat .l { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .macros-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .macro-box {
+    background: #111113;
+    border: 1.5px solid rgba(246,190,6,0.55);
+    border-radius: 14px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .macro-box .g {
+    font-family: 'Changa', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1.1;
+  }
+  .macro-box.carbs .g { color: #ffffff; }
+  .macro-box.fats .g { color: #e2ae05; }
+  .macro-box .name { font-size: 13px; font-weight: 800; margin-top: 2px; }
+  .macro-box .pct { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .stacked-bar {
+    display: flex;
+    height: 14px;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.5);
+    margin-bottom: 14px;
+  }
+  .bar-p { background: #f6be06; transition: width 0.25s ease; }
+  .bar-c { background: #ffffff; transition: width 0.25s ease; }
+  .bar-f { background: #c99b05; transition: width 0.25s ease; }
+  .plan-rec {
+    background: rgba(246,190,6,0.14);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .plan-rec .t { font-size: 13px; color: var(--muted); font-weight: 700; }
+  .plan-rec .p {
+    font-family: 'Changa', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--gold);
+    margin-top: 2px;
+  }
+  .extras {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .extra-pill {
+    background: #111113;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 8px 10px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .extra-pill strong { color: var(--gold); display: block; font-size: 16px; }
+  .btn-copy {
+    width: 100%;
+    margin-top: 12px;
+    background: var(--gold);
+    color: #0b0b0b;
+    border: none;
+    border-radius: 14px;
+    padding: 12px;
+    font-family: 'Changa', 'Cairo', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .btn-copy:active { transform: scale(0.98); }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 24px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<svg class="corners" viewBox="0 0 1200 800" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M-10,55 C45,25 90,25 130,-10" fill="none" stroke="#f6be06" stroke-width="6" stroke-linecap="round"/>
+  <path d="M12,150 C20,85 38,55 95,38 C140,25 170,12 195,-10" fill="none" stroke="#f6be06" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M1210,55 C1155,25 1110,25 1070,-10" fill="none" stroke="#f6be06" stroke-width="6" stroke-linecap="round"/>
+  <path d="M1188,150 C1180,85 1162,55 1105,38 C1060,25 1030,12 1005,-10" fill="none" stroke="#f6be06" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M-10,730 C45,765 95,775 125,810" fill="none" stroke="#f6be06" stroke-width="6" stroke-linecap="round"/>
+  <path d="M1210,730 C1155,765 1105,775 1075,810" fill="none" stroke="#f6be06" stroke-width="6" stroke-linecap="round"/>
+</svg>
+
+<div class="container">
+  <header>
+    <div class="brand"><span>LIFT</span><span>X</span></div>
+    <div class="pill-title">حاسبة السعرات التلقائية</div>
+    <p>حرّك المؤشرات أو اكتب بياناتك وتطلع لك السعرات والماكروز والجدول الأنسب من الكتاب فوراً بدون أي حسابات!</p>
+  </header>
+
+  <div class="grid">
+    <!-- INPUTS -->
+    <div class="card">
+      <div class="card-title">بياناتك الأساسية</div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="weight">الوزن (كجم)</label>
+          <span class="val-badge" id="weightBadge">80 kg</span>
+        </div>
+        <div class="num-row">
+          <input type="range" id="weightRange" min="40" max="150" value="80">
+          <input type="number" id="weight" min="40" max="150" value="80">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="height">الطول (سم)</label>
+          <span class="val-badge" id="heightBadge">178 cm</span>
+        </div>
+        <div class="num-row">
+          <input type="range" id="heightRange" min="140" max="220" value="178">
+          <input type="number" id="height" min="140" max="220" value="178">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="age">العمر (سنة)</label>
+          <span class="val-badge" id="ageBadge">25 سنة</span>
+        </div>
+        <div class="num-row">
+          <input type="range" id="ageRange" min="15" max="70" value="25">
+          <input type="number" id="age" min="15" max="70" value="25">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="activity">مستوى النشاط الأسبوعي</label></div>
+        <select id="activity">
+          <option value="1.2">خامل — عمل مكتبي بدون تمرين (× 1.2)</option>
+          <option value="1.375">خفيف — تمرين 1–3 أيام/أسبوع (× 1.375)</option>
+          <option value="1.55" selected>متوسط — تمرين 3–5 أيام/أسبوع (× 1.55)</option>
+          <option value="1.725">عالٍ — تمرين 6 أيام/أسبوع (× 1.725)</option>
+          <option value="1.9">عالٍ جداً — تمرين شاق + عمل بدني (× 1.9)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <div class="field-head"><label for="goal">هدفك الحالي</label></div>
+        <select id="goal">
+          <option value="-500">تنشيف سريع وحرق دهون (−500 سعرة)</option>
+          <option value="-350" selected>تنشيف متوازن (−350 سعرة)</option>
+          <option value="0">ثبات وإعادة تكوين (0)</option>
+          <option value="250">تضخيم صافي نظيف (+250 سعرة)</option>
+          <option value="400">تضخيم عضلي قوي (+400 سعرة)</option>
+        </select>
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <div class="field-head"><label>عدد الوجبات اليومية</label></div>
+        <div class="toggle-row">
+          <button type="button" class="toggle-btn active" data-meals="4">4 وجبات</button>
+          <button type="button" class="toggle-btn" data-meals="5">5 وجبات</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTPUTS -->
+    <div class="card">
+      <div class="card-title">نتائجك التلقائية</div>
+
+      <div class="hero-kcal">
+        <div class="lbl">سعراتك المستهدفة يومياً</div>
+        <div class="big" id="targetKcal">2,428</div>
+        <div class="sub" id="goalDesc">تنشيف متوازن (~0.4 كجم نزول أسبوعياً)</div>
+      </div>
+
+      <div class="mini-grid">
+        <div class="mini-stat">
+          <div class="n" id="bmrVal">1,793</div>
+          <div class="l">الأيض الأساسي (BMR)</div>
+        </div>
+        <div class="mini-stat">
+          <div class="n" id="tdeeVal">2,778</div>
+          <div class="l">سعرات الثبات (TDEE)</div>
+        </div>
+      </div>
+
+      <div class="macros-grid">
+        <div class="macro-box">
+          <div class="g" id="pGrams">160g</div>
+          <div class="name">بروتين</div>
+          <div class="pct" id="pPct">26%</div>
+        </div>
+        <div class="macro-box carbs">
+          <div class="g" id="cGrams">303g</div>
+          <div class="name">كارب</div>
+          <div class="pct" id="cPct">50%</div>
+        </div>
+        <div class="macro-box fats">
+          <div class="g" id="fGrams">64g</div>
+          <div class="name">دهون صحية</div>
+          <div class="pct" id="fPct">24%</div>
+        </div>
+      </div>
+
+      <div class="stacked-bar">
+        <div class="bar-p" id="barP" style="width:26%;"></div>
+        <div class="bar-c" id="barC" style="width:50%;"></div>
+        <div class="bar-f" id="barF" style="width:24%;"></div>
+      </div>
+
+      <div class="plan-rec">
+        <div class="t">الجدول الغذائي الأنسب لك داخل الكتاب</div>
+        <div class="p" id="bestPlan">جدول 2500 سعرة حرارية</div>
+      </div>
+
+      <div class="extras">
+        <div class="extra-pill">
+          <strong id="perMeal">40 غ بروتين</strong>
+          لكل وجبة تقريباً
+        </div>
+        <div class="extra-pill">
+          <strong id="waterVal">3.2 لتر</strong>
+          احتياج الماء اليومي
+        </div>
+      </div>
+
+      <button type="button" class="btn-copy" id="copyBtn">📋 نسخ نتائجي بالكامل</button>
+    </div>
+  </div>
+
+  <footer>هذا الملف مملوك لدى LiftX ©، ويعمل بدون إنترنت على الجوال والكمبيوتر.</footer>
+</div>
+
+<script>
+  const els = {
+    weight: document.getElementById('weight'),
+    weightRange: document.getElementById('weightRange'),
+    weightBadge: document.getElementById('weightBadge'),
+    height: document.getElementById('height'),
+    heightRange: document.getElementById('heightRange'),
+    heightBadge: document.getElementById('heightBadge'),
+    age: document.getElementById('age'),
+    ageRange: document.getElementById('ageRange'),
+    ageBadge: document.getElementById('ageBadge'),
+    activity: document.getElementById('activity'),
+    goal: document.getElementById('goal'),
+    targetKcal: document.getElementById('targetKcal'),
+    goalDesc: document.getElementById('goalDesc'),
+    bmrVal: document.getElementById('bmrVal'),
+    tdeeVal: document.getElementById('tdeeVal'),
+    pGrams: document.getElementById('pGrams'),
+    cGrams: document.getElementById('cGrams'),
+    fGrams: document.getElementById('fGrams'),
+    pPct: document.getElementById('pPct'),
+    cPct: document.getElementById('cPct'),
+    fPct: document.getElementById('fPct'),
+    barP: document.getElementById('barP'),
+    barC: document.getElementById('barC'),
+    barF: document.getElementById('barF'),
+    bestPlan: document.getElementById('bestPlan'),
+    perMeal: document.getElementById('perMeal'),
+    waterVal: document.getElementById('waterVal'),
+    copyBtn: document.getElementById('copyBtn'),
+  };
+
+  let meals = 4;
+
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+
+  function goalNote(delta) {
+    if (delta <= -500) return 'تنشيف سريع (نزول ~0.5 – 0.6 كجم أسبوعياً)';
+    if (delta < 0) return 'تنشيف متوازن (نزول ~0.35 – 0.45 كجم أسبوعياً)';
+    if (delta === 0) return 'ثبات وإعادة تكوين وتحسين القوة';
+    if (delta <= 250) return 'تضخيم صافي (زيادة ~0.25 كجم أسبوعياً)';
+    return 'تضخيم قوي (زيادة ~0.35 – 0.45 كجم أسبوعياً)';
+  }
+
+  function nearestPlan(kcal) {
+    const plans = [1500, 2000, 2500, 3000];
+    let best = plans[0];
+    let minDiff = Math.abs(kcal - best);
+    for (const p of plans) {
+      const d = Math.abs(kcal - p);
+      if (d < minDiff) { minDiff = d; best = p; }
+    }
+    return best;
+  }
+
+  function calculate() {
+    const w = Math.max(40, Math.min(150, Number(els.weight.value) || 80));
+    const h = Math.max(140, Math.min(220, Number(els.height.value) || 178));
+    const a = Math.max(15, Math.min(70, Number(els.age.value) || 25));
+    const act = Number(els.activity.value) || 1.55;
+    const delta = Number(els.goal.value) || 0;
+
+    els.weightBadge.textContent = `${w} kg`;
+    els.heightBadge.textContent = `${h} cm`;
+    els.ageBadge.textContent = `${a} سنة`;
+
+    // Mifflin-St Jeor (Men)
+    const bmr = (10 * w) + (6.25 * h) - (5 * a) + 5;
+    const tdee = bmr * act;
+    const target = Math.max(1350, Math.round(tdee + delta));
+
+    // Macros
+    const pG = Math.round(w * 2);
+    const fG = Math.round(Math.max(40, w * 0.8));
+    const pKcal = pG * 4;
+    const fKcal = fG * 9;
+    const cG = Math.max(60, Math.round((target - pKcal - fKcal) / 4));
+    const totalMacroKcal = pKcal + fKcal + cG * 4;
+
+    const pPct = Math.round((pKcal / totalMacroKcal) * 100);
+    const fPct = Math.round((fKcal / totalMacroKcal) * 100);
+    const cPct = Math.max(0, 100 - pPct - fPct);
+
+    const best = nearestPlan(target);
+    const water = (w * 0.04).toFixed(1);
+
+    els.bmrVal.textContent = fmt(bmr);
+    els.tdeeVal.textContent = fmt(tdee);
+    els.targetKcal.textContent = fmt(target);
+    els.goalDesc.textContent = goalNote(delta);
+    els.pGrams.textContent = `${pG}g`;
+    els.cGrams.textContent = `${cG}g`;
+    els.fGrams.textContent = `${fG}g`;
+    els.pPct.textContent = `${pPct}%`;
+    els.cPct.textContent = `${cPct}%`;
+    els.fPct.textContent = `${fPct}%`;
+    els.barP.style.width = `${pPct}%`;
+    els.barC.style.width = `${cPct}%`;
+    els.barF.style.width = `${fPct}%`;
+    els.bestPlan.textContent = `جدول ${best} سعرة حرارية`;
+    els.perMeal.textContent = `${Math.round(pG / meals)} غ بروتين`;
+    els.waterVal.textContent = `${water} لتر`;
+  }
+
+  function bindPair(rangeEl, numEl) {
+    rangeEl.addEventListener('input', () => { numEl.value = rangeEl.value; calculate(); });
+    numEl.addEventListener('input', () => { rangeEl.value = numEl.value; calculate(); });
+  }
+  bindPair(els.weightRange, els.weight);
+  bindPair(els.heightRange, els.height);
+  bindPair(els.ageRange, els.age);
+  els.activity.addEventListener('change', calculate);
+  els.goal.addEventListener('change', calculate);
+
+  document.querySelectorAll('.toggle-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.toggle-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      meals = Number(btn.getAttribute('data-meals'));
+      calculate();
+    });
+  });
+
+  els.copyBtn.addEventListener('click', async () => {
+    const text = `نتائج حاسبة LIFTX:\n- سعرات الثبات: ${els.tdeeVal.textContent} سعرة\n- سعراتي المستهدفة: ${els.targetKcal.textContent} سعرة (${els.goalDesc.textContent})\n- البروتين: ${els.pGrams.textContent} | الكارب: ${els.cGrams.textContent} | الدهون: ${els.fGrams.textContent}\n- الجدول المقترح: ${els.bestPlan.textContent}\n- الماء اليومي: ${els.waterVal.textContent}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      const old = els.copyBtn.textContent;
+      els.copyBtn.textContent = 'تم النسخ بنجاح ✅';
+      setTimeout(() => (els.copyBtn.textContent = old), 2000);
+    } catch {
+      alert(text);
+    }
+  });
+
+  calculate();
+</script>
+</body>
+</html>
